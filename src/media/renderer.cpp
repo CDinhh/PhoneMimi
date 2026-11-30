@@ -1830,7 +1830,7 @@ void Renderer::run() {
                         std::cout << "[Renderer] Log cleared\n";
                     }
                 }
-                if (event.key.keysym.sym == SDLK_a && add_android_fn_) {
+                if (event.key.keysym.sym == SDLK_a && !(event.key.keysym.mod & KMOD_CTRL) && add_android_fn_) {   // Ctrl+A is the phone's select all
                     show_android_panel();
                 }
                 break;
