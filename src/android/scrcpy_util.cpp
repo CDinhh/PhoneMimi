@@ -1,6 +1,7 @@
 #include <opm/android/scrcpy_util.h>
 
 #include <cmath>
+#include <sstream>
 
 namespace opm::android {
 
@@ -8,6 +9,39 @@ namespace {
 uint32_t be32(const uint8_t* p) { return uint32_t(p[0]) << 24 | uint32_t(p[1]) << 16 | uint32_t(p[2]) << 8 | p[3]; }
 uint16_t be16(const uint8_t* p) { return uint16_t(p[0] << 8 | p[1]); }
 } // namespace
+
+std::string foreground_component(const std::string& dumpsys) {
+    std::istringstream is(dumpsys);
+    std::string line;
+    while (std::getline(is, line)) {
+        if (line.find("topResumedActivity") == std::string::npos &&
+            line.find("mResumedActivity") == std::string::npos)
+            continue;
+        std::istringstream ls(line);
+        std::string tok;
+        while (ls >> tok)
+            if (tok.find('/') != std::string::npos) {
+                while (!tok.empty() && (tok.back() == '}' || tok.back() == ')')) tok.pop_back();
+                return tok;
+            }
+    }
+    return "unknown";
+}
+
+// shortcut: only Termux is listed; add other terminal apps here when seen.
+bool ignores_paste_key(const std::string& component) {
+    return component.rfind("com.termux/", 0) == 0;
+}
+
+bool AdbStuckDetector::tick(bool usb_interface_present, bool adb_lists_usb) {
+    if (!usb_interface_present || adb_lists_usb) {
+        misses_ = 0;
+        return false;
+    }
+    // 3rd round in a row (~6 s) gives adb time to see a fresh plug-in.
+    if (misses_ > 3) return false;
+    return ++misses_ == 3;
+}
 
 size_t parse_device_messages(const uint8_t* buf, size_t n, std::vector<std::string>* clips) {
     size_t off = 0;

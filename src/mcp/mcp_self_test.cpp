@@ -513,6 +513,17 @@ void test_android_helpers() {
     clips.clear();
     used = parse_device_messages(m.data(), m.size(), &clips);
     CHECK(clips.size() == 1 && clips[0] == "abc" && used == m.size());
+    CHECK(foreground_component("  topResumedActivity=ActivityRecord{1 u0 com.termux/.app.TermuxActivity t9}") ==
+          "com.termux/.app.TermuxActivity");
+    CHECK(foreground_component("") == "unknown");
+    CHECK(ignores_paste_key("com.termux/.app.TermuxActivity"));
+    CHECK(!ignores_paste_key("com.termux.api/.Main") && !ignores_paste_key("unknown"));
+    AdbStuckDetector stuck;
+    CHECK(!stuck.tick(true, false) && !stuck.tick(true, false) && stuck.tick(true, false));
+    CHECK(!stuck.tick(true, false) && !stuck.tick(true, false));   // once per plug-in
+    CHECK(!stuck.tick(false, false));
+    CHECK(!stuck.tick(true, false) && !stuck.tick(true, false) && stuck.tick(true, false));
+
     uint8_t bad[] = {9, 0};
     CHECK(parse_device_messages(bad, 2, &clips) == SIZE_MAX);
 

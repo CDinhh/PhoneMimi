@@ -17,6 +17,23 @@ namespace opm::android {
 // unknown message type (the stream can no longer be followed).
 size_t parse_device_messages(const uint8_t* buf, size_t n, std::vector<std::string>* clips);
 
+// "package/activity" of the resumed app in `dumpsys activity activities`
+// output, or "unknown".
+std::string foreground_component(const std::string& dumpsys);
+
+// True if the app draws its own terminal view and ignores KEYCODE_PASTE.
+bool ignores_paste_key(const std::string& component);
+
+// Decides when to restart the adb server: Windows shows a phone's adb USB
+// interface but adb keeps listing no USB phone. Fires once per plug-in.
+class AdbStuckDetector {
+public:
+    bool tick(bool usb_interface_present, bool adb_lists_usb);
+
+private:
+    int misses_ = 0;
+};
+
 // Linear resampler for interleaved stereo s16: 48000 Hz -> 44100 Hz.
 class PcmResampler48to441 {
 public:

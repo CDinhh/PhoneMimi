@@ -850,6 +850,22 @@ bool ScrcpyReceiver::send_clipboard(const std::string& s, bool paste) {
     return send_ctrl_(b.data(), b.size());
 }
 
+bool ScrcpyReceiver::send_to_terminal(const std::string& s) {
+    // Plain typed text goes as key events. Accents, newlines (they would run
+    // commands one by one) and long text use Termux's own paste, Ctrl+Alt+V.
+    bool plain = s.size() <= 300;
+    for (unsigned char c : s) if (c < 0x20 || c > 0x7e) { plain = false; break; }
+    if (plain) return send_text(s);
+
+    using namespace std::chrono;
+    std::this_thread::sleep_until(next_paste_);   // same pacing as pasting
+    next_paste_ = steady_clock::now() + milliseconds(30);
+    constexpr int kCtrlAlt = 0x1000 | 0x2000 | 0x02 | 0x10;   // META_CTRL(_LEFT), META_ALT(_LEFT)
+    constexpr int kKeyV = 50;
+    return send_clipboard(s, /*paste=*/false) &&
+           send_key(0, kKeyV, kCtrlAlt) && send_key(1, kKeyV, kCtrlAlt);
+}
+
 // Registers a physical keyboard on the phone. We never type through it
 // (text is injected); its presence alone makes Android keep the on-screen
 // keyboard hidden when a text field is tapped.

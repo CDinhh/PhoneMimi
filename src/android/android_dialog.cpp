@@ -3,6 +3,7 @@
 #ifdef ENABLE_ANDROID
 
 #include <opm/app.h>
+#include <opm/android/scrcpy_util.h>
 #include <opm/android/setup_hint.h>
 #include <opm/settings.h>
 #include <opm/usage_log.h>
@@ -62,6 +63,7 @@ void App::usb_watch_loop_() {
     // Phones handled since they were plugged in. Each one auto-connects
     // once per plug-in, so disconnecting it by hand sticks until re-plug.
     std::set<std::string> seen;
+    android::AdbStuckDetector stuck;
     while (!usb_watch_stop_.load()) {
         auto devs = adb_.list_devices(5000, /*keep_unauthorized=*/true);
         std::set<std::string> attached;
@@ -70,6 +72,19 @@ void App::usb_watch_loop_() {
             if (!is_usb_serial(d.serial)) continue;
             if (d.state == "device") attached.insert(d.serial);
             else if (d.state.find("unauthorized") != std::string::npos) unauthorized = true;
+        }
+        // Windows sees the phone's adb interface but the adb server does
+        // not: restart the server so the user never has to. Only with
+        // auto USB on, since the restart also drops a Wi-Fi mirror.
+        if (Settings::load().android_auto_usb &&
+            stuck.tick(android::usb_adb_interface_present(), !attached.empty() || unauthorized)) {
+            std::cout << "[Android] USB phone not listed by adb, restarting the adb server\n";
+            adb_.kill_server();
+            std::string out;
+            for (auto& dev : devs)   // bring the Wi-Fi connections back
+                if (dev.serial.find(':') != std::string::npos)
+                    adb_.run({"connect", dev.serial}, &out, 10000);
+            continue;
         }
         // Tell a cable user what is missing (USB debugging off, Allow not
         // tapped, iPhone needs no cable).
@@ -108,9 +123,25 @@ void App::usb_watch_loop_() {
                     std::cerr << "[Android] USB auto-connect failed for " << serial << ": " << err << "\n";
             }
         }
-        for (int i = 0; i < 20 && !usb_watch_stop_.load(); ++i)
+        for (int i = 0; i < 20 && !usb_watch_stop_.load(); ++i) {
+            // shortcut: polled once a second, so keys typed right after
+            // switching to Termux can still be sent the old way.
+            if (i % 10 == 0) refresh_terminal_front_();
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
+        }
     }
+}
+
+void App::refresh_terminal_front_() {
+    std::string serial;
+    {
+        std::lock_guard lk(scrcpy_mutex_);
+        if (active_source_.load() == static_cast<int>(Source::Android)) serial = active_android_serial_;
+    }
+    std::string out;
+    if (!serial.empty())
+        adb_.run({"-s", serial, "shell", "dumpsys activity activities | grep ResumedActivity"}, &out, 3000);
+    terminal_front_.store(android::ignores_paste_key(android::foreground_component(out)));
 }
 
 bool App::start_android_session_(const std::string& serial,
@@ -450,7 +481,10 @@ void App::android_send_input(const media::Renderer::AndroidInput& in) {
         case Kind::Scroll:    rx->send_scroll(in.x, in.y, in.frame_w, in.frame_h, in.hscroll, in.vscroll); break;
         case Kind::Key:       rx->send_key(in.action, in.keycode); break;
         case Kind::Text:      rx->send_text(in.text); break;
-        case Kind::Clipboard: rx->send_clipboard(in.text, /*paste=*/true); break;
+        case Kind::Clipboard:
+            if (terminal_front_.load()) rx->send_to_terminal(in.text);
+            else rx->send_clipboard(in.text, /*paste=*/true);
+            break;
         case Kind::SetClipboard: rx->send_clipboard(in.text, /*paste=*/false); break;
         case Kind::ScreenPower: rx->send_display_power(in.action != 0); break;
     }

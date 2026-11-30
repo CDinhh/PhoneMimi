@@ -182,6 +182,9 @@ private:
     void usb_watch_loop_();
     std::thread       usb_watch_thread_;
     std::atomic<bool> usb_watch_stop_{false};
+    // The mirrored phone is showing a terminal app (refreshed by usb_watch_loop_).
+    std::atomic<bool> terminal_front_{false};
+    void refresh_terminal_front_();
 #endif
 
 #ifdef ENABLE_ANDROID

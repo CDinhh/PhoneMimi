@@ -13,6 +13,7 @@
 #include <sstream>
 #include <thread>
 
+#include <opm/android/scrcpy_util.h>
 #include <opm/mcp/mcp_util.h>
 
 extern "C" int stbi_write_png_to_func(void (*func)(void*, void*, int), void* context,
@@ -201,21 +202,7 @@ struct Ctx {
     std::string current_app(const DeviceRow& d) {
         std::string out;
         adb(d, {"shell", "dumpsys", "activity", "activities"}, &out, 10000);
-        std::istringstream is(out);
-        std::string line;
-        while (std::getline(is, line)) {
-            if (line.find("topResumedActivity") == std::string::npos &&
-                line.find("mResumedActivity") == std::string::npos)
-                continue;
-            std::istringstream ls(line);
-            std::string tok;
-            while (ls >> tok)
-                if (tok.find('/') != std::string::npos) {
-                    while (!tok.empty() && (tok.back() == '}' || tok.back() == ')')) tok.pop_back();
-                    return tok;
-                }
-        }
-        return "unknown";
+        return android::foreground_component(out);
     }
 
     bool touch(const DeviceRow& d, int action, int x, int y) {

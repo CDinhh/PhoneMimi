@@ -84,4 +84,26 @@ std::vector<UsbId> usb_ids_present() {
     return out;
 }
 
+bool usb_adb_interface_present() {
+    bool found = false;
+#ifdef _WIN32
+    HDEVINFO set = SetupDiGetClassDevsA(nullptr, "USB", nullptr, DIGCF_PRESENT | DIGCF_ALLCLASSES);
+    if (set == INVALID_HANDLE_VALUE) return false;
+    SP_DEVINFO_DATA info{};
+    info.cbSize = sizeof(info);
+    char buf[2048];
+    for (DWORD i = 0; !found && SetupDiEnumDeviceInfo(set, i, &info); ++i) {
+        buf[0] = buf[1] = 0;
+        if (!SetupDiGetDeviceRegistryPropertyA(set, &info, SPDRP_COMPATIBLEIDS, nullptr,
+                                               reinterpret_cast<PBYTE>(buf), sizeof(buf) - 2, nullptr))
+            continue;
+        // REG_MULTI_SZ: strings one after another, ended by an empty one.
+        for (const char* p = buf; *p; p += std::string(p).size() + 1)
+            if (std::string(p).find("Class_FF&SubClass_42&Prot_01") != std::string::npos) found = true;
+    }
+    SetupDiDestroyDeviceInfoList(set);
+#endif
+    return found;
+}
+
 } // namespace opm::android

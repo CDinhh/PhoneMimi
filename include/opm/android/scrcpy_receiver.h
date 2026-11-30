@@ -167,6 +167,8 @@ public:
     bool send_text(const std::string& utf8);
     // Sets the phone clipboard and (if paste) pastes it.
     bool send_clipboard(const std::string& utf8, bool paste);
+    // Types into a terminal app, which ignores the paste key.
+    bool send_to_terminal(const std::string& utf8);
     // Turns the phone's own display off (mirroring continues) or back on.
     bool send_display_power(bool on);
 

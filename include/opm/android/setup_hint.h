@@ -28,4 +28,7 @@ SetupState decide_setup(const std::vector<UsbId>& usb, bool adb_usb_ready, bool 
 // Present USB devices (Windows); empty elsewhere.
 std::vector<UsbId> usb_ids_present();
 
+// True if some present USB device exposes the adb interface (Windows).
+bool usb_adb_interface_present();
+
 } // namespace opm::android
