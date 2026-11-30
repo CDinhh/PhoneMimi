@@ -15,6 +15,7 @@
 #include <chrono>
 #include <iostream>
 #include <iterator>
+#include <mutex>
 #include <set>
 #include <thread>
 
@@ -669,6 +670,35 @@ std::string App::android_connect_usb() {
         return "Mirroring " + d.serial;
     }
     return last_problem.empty() ? "No usable USB phone found." : last_problem;
+}
+
+// Stops every mirror and starts it again, keeping the adb connections (unlike
+// android_disconnect, which would drop a Wi-Fi phone).
+void App::android_restart_sessions() {
+    static std::mutex one_at_a_time;
+    std::lock_guard restarting(one_at_a_time);
+
+    std::vector<std::unique_ptr<AndroidSession>> stopped;
+    std::string active;
+    {
+        std::lock_guard lk(scrcpy_mutex_);
+        active = active_android_serial_;
+        stopped.swap(scrcpy_sessions_);
+    }
+    // The shown phone goes last: starting a session makes it the active one.
+    std::stable_partition(stopped.begin(), stopped.end(),
+        [&](const std::unique_ptr<AndroidSession>& s) { return s && s->serial != active; });
+    for (auto& s : stopped) {
+        if (!s) continue;
+        if (s->receiver) s->receiver->stop();
+#ifdef ENABLE_MCP
+        frame_tap_.drop(s->serial);
+#endif
+        UsageLog::log_session_end("Android", s->serial + (s->model.empty() ? "" : (" " + s->model)));
+        std::string err;
+        if (!start_android_session_(s->serial, &err))
+            std::cerr << "[Android] restart failed for " << s->serial << ": " << err << "\n";
+    }
 }
 
 void App::android_disconnect(const std::string& serial) {

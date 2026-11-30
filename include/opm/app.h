@@ -80,6 +80,7 @@ public:
                                          const std::string& connect_port = "");
     // Forwards a mouse/keyboard event from the window to the active phone.
     void android_send_input(const media::Renderer::AndroidInput& in);
+    void android_restart_sessions();
 
     // Mirror a phone plugged in with a USB cable (USB debugging on). Picks
     // the first USB device that is not already mirrored. Returns

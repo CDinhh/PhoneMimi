@@ -150,6 +150,8 @@ public:
     using AndroidUsbFn = std::function<std::string()>;
     void set_android_usb_handler(AndroidUsbFn fn) { android_usb_fn_ = std::move(fn); }
     // Settings > Phone > Remote access: serial in, "Remote ready <ip:port>" or an error out.
+    // Restarts the mirror so a setting read at session start takes effect.
+    void set_android_restart_handler(std::function<void()> fn) { android_restart_fn_ = std::move(fn); }
     using AndroidRemoteFn = std::function<std::string(const std::string& serial)>;
     void set_android_remote_handler(AndroidRemoteFn fn) { android_remote_fn_ = std::move(fn); }
 
@@ -865,6 +867,7 @@ private:
     void android_qr_start();
     AndroidUsbFn android_usb_fn_;
     AndroidRemoteFn android_remote_fn_;
+    std::function<void()> android_restart_fn_;
     BtnRect settings_remote_btn_;
     std::atomic<bool> android_remote_busy_{false};
     McpFn mcp_fn_;

@@ -2665,6 +2665,8 @@ void Renderer::run() {
                             if (hit(settings_toggle_softkbd_btn_)) {
                                 settings_.android_hide_soft_keyboard = !settings_.android_hide_soft_keyboard;
                                 settings_.save();
+                                // The phone only takes this when a session starts.
+                                if (android_input_active_() && android_restart_fn_) android_restart_fn_();
                             }
                             if (hit(settings_toggle_kbd_btn_)) {
                                 settings_.android_keyboard_on = !settings_.android_keyboard_on;
