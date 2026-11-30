@@ -527,7 +527,6 @@ private:
     BtnRect settings_toggle_usb_btn_;
     BtnRect settings_toggle_softkbd_btn_;
     BtnRect settings_toggle_kbd_btn_;
-    BtnRect settings_toggle_paste_btn_;
     BtnRect settings_toggle_scroff_btn_;
     BtnRect settings_seg_res_btns_[3];
     BtnRect settings_seg_fps_btns_[3];

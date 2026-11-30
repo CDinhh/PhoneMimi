@@ -756,6 +756,9 @@ const uint8_t HID_KEYBOARD_DESC[] = {
     0x05, 0x07, 0x19, 0x00, 0x29, 0x65, 0x15, 0x00, 0x25, 0x65, 0x75, 0x08, 0x95, 0x06, 0x81, 0x00,
     0xC0,
 };
+// Time the phone gets to paste before its clipboard is overwritten; at ~20 ms
+// apart the newer text was pasted twice.
+constexpr std::chrono::milliseconds kPasteGap{100};
 } // namespace
 
 bool ScrcpyReceiver::send_ctrl_(const uint8_t* data, size_t n) {
@@ -838,7 +841,7 @@ bool ScrcpyReceiver::send_clipboard(const std::string& s, bool paste) {
         using namespace std::chrono;
         auto now = steady_clock::now();
         if (now < next_paste_) std::this_thread::sleep_for(next_paste_ - now);
-        next_paste_ = steady_clock::now() + milliseconds(30);
+        next_paste_ = steady_clock::now() + kPasteGap;
     }
     size_t n = utf8_prefix(s, 256 * 1024);
     std::vector<uint8_t> b(14 + n);
@@ -859,7 +862,7 @@ bool ScrcpyReceiver::send_to_terminal(const std::string& s) {
 
     using namespace std::chrono;
     std::this_thread::sleep_until(next_paste_);   // same pacing as pasting
-    next_paste_ = steady_clock::now() + milliseconds(30);
+    next_paste_ = steady_clock::now() + kPasteGap;
     constexpr int kCtrlAlt = 0x1000 | 0x2000 | 0x02 | 0x10;   // META_CTRL(_LEFT), META_ALT(_LEFT)
     constexpr int kKeyV = 50;
     return send_clipboard(s, /*paste=*/false) &&

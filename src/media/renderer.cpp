@@ -811,7 +811,6 @@ static const char* tr(const char* en) {
         {"Disconnect", "Ng\xE1\xBA\xAFt k\xE1\xBA\xBFt n\xE1\xBB\x91i"},
         {"Auto-connect over USB", "T\xE1\xBB\xB1 k\xE1\xBA\xBFt n\xE1\xBB\x91i qua USB"},
         {"Type from this keyboard", "G\xC3\xB5 b\xE1\xBA\xB1ng b\xC3\xA0n ph\xC3\xADm n\xC3\xA0y"},
-        {"Type by pasting", "G\xC3\xB5 b\xE1\xBA\xB1ng c\xC3\xA1""ch d\xC3\xA1n"},
         {"Hide the phone keyboard", "\xE1\xBA\xA8n b\xC3\xA0n ph\xC3\xADm \xC4\x91i\xE1\xBB\x87n tho\xE1\xBA\xA1i"},
         {"Phone screen off", "T\xE1\xBA\xAFt m\xC3\xA0n h\xC3\xACnh \xC4\x91i\xE1\xBB\x87n tho\xE1\xBA\xA1i"},
         {"Mute phone speaker", "T\xE1\xBA\xAFt loa \xC4\x91i\xE1\xBB\x87n tho\xE1\xBA\xA1i"},
@@ -2661,10 +2660,6 @@ void Renderer::run() {
                             }
                             if (hit(settings_toggle_usb_btn_)) {
                                 settings_.android_auto_usb = !settings_.android_auto_usb;
-                                settings_.save();
-                            }
-                            if (hit(settings_toggle_paste_btn_)) {
-                                settings_.android_type_via_paste = !settings_.android_type_via_paste;
                                 settings_.save();
                             }
                             if (hit(settings_toggle_softkbd_btn_)) {
@@ -6101,7 +6096,7 @@ void Renderer::draw_settings_panel() {
     settings_resize_minus_btn_ = settings_resize_plus_btn_ = {};
     settings_fmt_mp4_btn_ = settings_fmt_gif_btn_ = {};
     settings_toggle_usb_btn_ = settings_toggle_softkbd_btn_ = {};
-    settings_toggle_kbd_btn_ = settings_toggle_scroff_btn_ = settings_toggle_paste_btn_ = {};
+    settings_toggle_kbd_btn_ = settings_toggle_scroff_btn_ = {};
     settings_toggle_mcp_btn_ = settings_mcp_copy_btn_ = {};
     settings_toggle_mutephone_btn_ = {};
     for (auto& b : settings_seg_lang_btns_) b = {};
@@ -6326,7 +6321,6 @@ void Renderer::draw_settings_panel() {
         }
         settings_toggle_usb_btn_     = toggle(tr("Auto-connect over USB"), settings_.android_auto_usb);
         settings_toggle_kbd_btn_     = toggle(tr("Type from this keyboard"), settings_.android_keyboard_on);
-        settings_toggle_paste_btn_   = toggle(tr("Type by pasting"), settings_.android_type_via_paste);
         settings_toggle_softkbd_btn_ = toggle(tr("Hide the phone keyboard"), settings_.android_hide_soft_keyboard);
         settings_toggle_scroff_btn_  = toggle(tr("Phone screen off"), settings_.android_screen_off);
         settings_toggle_mutephone_btn_ = toggle(tr("Mute phone speaker"), settings_.android_mute_phone);
@@ -7336,15 +7330,14 @@ void Renderer::android_type_diff_(const std::string& target) {
     if (common < target.size()) {
         AndroidInput in;
         in.text = target.substr(common);
-        // Injected key events pass through the phone's own keyboard app,
-        // and Vietnamese ones (Laban Key, ...) hold the letters back until
-        // the word is finished. Pasting bypasses it, and is the only way
-        // to send accented characters anyway.
-        // shortcut: overwrites the phone clipboard on every keystroke.
+        // Plain letters go as key presses, like an external keyboard, so the
+        // phone's keyboard app (Laban Key, ...) can add Vietnamese accents.
+        // Only text already accented on the PC has to be pasted: key
+        // presses cannot carry it.
+        // shortcut: pasting overwrites the phone clipboard.
         bool ascii = true;
         for (unsigned char c : in.text) if (c >= 0x80) { ascii = false; break; }
-        in.kind = (ascii && !settings_.android_type_via_paste) ? AndroidInput::Kind::Text
-                                                              : AndroidInput::Kind::Clipboard;
+        in.kind = ascii ? AndroidInput::Kind::Text : AndroidInput::Kind::Clipboard;
         android_input_fn_(in);
     }
     android_ime_shown_ = target;
