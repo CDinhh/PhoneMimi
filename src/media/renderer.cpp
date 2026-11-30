@@ -7698,16 +7698,24 @@ bool Renderer::android_forward_key_(const SDL_Event& ev) {
                 }
                 return true;
             case SDLK_a:
-                // Select all in the phone text field.
+                // Select all in the phone text field. Android wants a real
+                // Ctrl press around the A, not just the meta flag. All four
+                // go out on key down, so releasing Ctrl first sticks nothing.
                 if (!android_kbd_on_) return false;
-                {
-                    AndroidInput in;
-                    in.kind = AndroidInput::Kind::Key;
-                    in.action = down ? 0 : 1;
-                    in.keycode = 29;              // KEYCODE_A
-                    in.meta = 0x1000 | 0x2000;    // META_CTRL_ON | META_CTRL_LEFT_ON
+                if (down && !ev.key.repeat) {
                     android_ime_shown_.clear();
-                    android_input_fn_(in);
+                    auto with_ctrl = [&](int action, int code) {
+                        AndroidInput in;
+                        in.kind = AndroidInput::Kind::Key;
+                        in.action = action;
+                        in.keycode = code;
+                        in.meta = 0x1000 | 0x2000;   // META_CTRL_ON | META_CTRL_LEFT_ON
+                        android_input_fn_(in);
+                    };
+                    with_ctrl(0, 113);               // KEYCODE_CTRL_LEFT
+                    with_ctrl(0, 29);                // KEYCODE_A
+                    with_ctrl(1, 29);
+                    key(1, 113);
                 }
                 return true;
             case SDLK_b: if (down && !ev.key.repeat) tap(4);   return true;  // BACK
