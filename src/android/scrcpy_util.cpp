@@ -43,6 +43,19 @@ bool AdbStuckDetector::tick(bool usb_interface_present, bool adb_lists_usb) {
     return ++misses_ == 3;
 }
 
+bool key_for_char(char c, int* keycode, int* meta) {
+    *meta = 0;
+    if (c >= 'a' && c <= 'z') *keycode = 29 + (c - 'a');          // KEYCODE_A..Z
+    else if (c >= 'A' && c <= 'Z') {
+        *keycode = 29 + (c - 'A');
+        *meta = 0x1 | 0x40;                                       // META_SHIFT(_LEFT)_ON
+    }
+    else if (c >= '0' && c <= '9') *keycode = 7 + (c - '0');      // KEYCODE_0..9
+    else if (c == ' ') *keycode = 62;                             // KEYCODE_SPACE
+    else return false;
+    return true;
+}
+
 size_t parse_device_messages(const uint8_t* buf, size_t n, std::vector<std::string>* clips) {
     size_t off = 0;
     while (off < n) {

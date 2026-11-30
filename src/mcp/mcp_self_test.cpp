@@ -524,6 +524,13 @@ void test_android_helpers() {
     CHECK(!stuck.tick(false, false));
     CHECK(!stuck.tick(true, false) && !stuck.tick(true, false) && stuck.tick(true, false));
 
+    int code = 0, meta = 0;
+    CHECK(key_for_char('a', &code, &meta) && code == 29 && meta == 0);
+    CHECK(key_for_char('W', &code, &meta) && code == 51 && meta == 0x41);
+    CHECK(key_for_char('0', &code, &meta) && code == 7);
+    CHECK(key_for_char(' ', &code, &meta) && code == 62);
+    CHECK(!key_for_char('.', &code, &meta) && !key_for_char(char(0xC6), &code, &meta));
+
     uint8_t bad[] = {9, 0};
     CHECK(parse_device_messages(bad, 2, &clips) == SIZE_MAX);
 

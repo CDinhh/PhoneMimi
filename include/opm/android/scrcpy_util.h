@@ -34,6 +34,10 @@ private:
     int misses_ = 0;
 };
 
+// Android KEYCODE_* and META_* that type `c`; false for characters without
+// a plain key (punctuation, anything non-ASCII).
+bool key_for_char(char c, int* keycode, int* meta);
+
 // Linear resampler for interleaved stereo s16: 48000 Hz -> 44100 Hz.
 class PcmResampler48to441 {
 public:

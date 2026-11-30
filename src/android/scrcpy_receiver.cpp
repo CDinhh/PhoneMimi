@@ -833,6 +833,19 @@ bool ScrcpyReceiver::send_text(const std::string& s) {
     return send_ctrl_(b.data(), b.size());
 }
 
+// Letters sent as "text" confuse the phone keyboard in terminal apps (Laban
+// Key turned "comw" into "o-horn cm" in Termux); real keycodes do not.
+bool ScrcpyReceiver::type_keys(const std::string& s) {
+    for (char c : s) {
+        int code = 0, meta = 0;
+        bool sent = key_for_char(c, &code, &meta)
+            ? send_key(0, code, meta) && send_key(1, code, meta)
+            : send_text(std::string(1, c));
+        if (!sent) return false;
+    }
+    return !s.empty();
+}
+
 bool ScrcpyReceiver::send_clipboard(const std::string& s, bool paste) {
     if (!control_ready() || s.empty()) return false;
     if (paste) {
@@ -858,7 +871,7 @@ bool ScrcpyReceiver::send_to_terminal(const std::string& s) {
     // commands one by one) and long text use Termux's own paste, Ctrl+Alt+V.
     bool plain = s.size() <= 300;
     for (unsigned char c : s) if (c < 0x20 || c > 0x7e) { plain = false; break; }
-    if (plain) return send_text(s);
+    if (plain) return type_keys(s);
 
     using namespace std::chrono;
     std::this_thread::sleep_until(next_paste_);   // same pacing as pasting

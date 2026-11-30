@@ -165,6 +165,8 @@ public:
     // action: 0 = down, 1 = up. keycode = Android KEYCODE_*.
     bool send_key(int action, int keycode, int meta = 0);
     bool send_text(const std::string& utf8);
+    // Typing from the PC keyboard: key presses, like an external keyboard.
+    bool type_keys(const std::string& ascii);
     // Sets the phone clipboard and (if paste) pastes it.
     bool send_clipboard(const std::string& utf8, bool paste);
     // Types into a terminal app, which ignores the paste key.

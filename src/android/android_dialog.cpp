@@ -480,7 +480,7 @@ void App::android_send_input(const media::Renderer::AndroidInput& in) {
         case Kind::Touch:     rx->send_touch(in.action, in.x, in.y, in.frame_w, in.frame_h); break;
         case Kind::Scroll:    rx->send_scroll(in.x, in.y, in.frame_w, in.frame_h, in.hscroll, in.vscroll); break;
         case Kind::Key:       rx->send_key(in.action, in.keycode, in.meta); break;
-        case Kind::Text:      rx->send_text(in.text); break;
+        case Kind::Text:      rx->type_keys(in.text); break;
         case Kind::Clipboard:
             if (terminal_front_.load()) rx->send_to_terminal(in.text);
             else rx->send_clipboard(in.text, /*paste=*/true);
