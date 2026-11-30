@@ -452,9 +452,13 @@ void test_server() {
     std::string huge = "POST /mcp HTTP/1.1\r\nAuthorization: Bearer tok\r\nContent-Length: 2097152\r\n\r\n";
     CHECK(roundtrip(s, huge).rfind("HTTP/1.1 413", 0) == 0);
     closesocket(s);
+    // A client that keeps its connection open must not delay shutdown.
+    SOCKET idle = dial(port);
+    CHECK(roundtrip(idle, post(init, "Bearer tok")).rfind("HTTP/1.1 200", 0) == 0);
     auto t0 = std::chrono::steady_clock::now();
     srv.stop();
     CHECK(std::chrono::steady_clock::now() - t0 < std::chrono::seconds(1));
+    closesocket(idle);
     s = dial(port);
     CHECK(s == INVALID_SOCKET);
     if (s != INVALID_SOCKET) closesocket(s);

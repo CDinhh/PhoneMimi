@@ -93,7 +93,11 @@ void McpServer::stop() {
     listen_ = ~uintptr_t(0);
     if (accept_thread_.joinable()) accept_thread_.join();
     std::unique_lock lk(mu_);
-    for (auto c : clients_) shutdown(SOCKET(c), SD_BOTH);
+    for (auto c : clients_) {
+        shutdown(SOCKET(c), SD_BOTH);
+        // On Windows shutdown() leaves a pending recv() blocked.
+        CancelIoEx(reinterpret_cast<HANDLE>(c), nullptr);
+    }
     // The app cancels adb and tool loops before this on exit, so workers end
     // fast. shortcut: a worker still busy after 10 s is left behind; only a
     // tool that ignores Host::closing() could hit that.

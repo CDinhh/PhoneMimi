@@ -19,6 +19,7 @@
 
 #ifdef _WIN32
 #include <windows.h>
+#include <combaseapi.h>
 #include <shellapi.h>
 #include <dbghelp.h>
 #include <tlhelp32.h>
@@ -417,6 +418,14 @@ int main(int argc, char* argv[]) {
             check_firewall_rules();
         }
     }
+#endif
+
+#ifdef _WIN32
+    // Keep COM loaded until the process exits. Otherwise SDL's last
+    // CoUninitialize unloads Windows.Devices.WiFiDirect.dll (Miracast),
+    // which deadlocks under the loader lock and the app never quits.
+    CO_MTA_USAGE_COOKIE com_cookie{};
+    CoIncrementMTAUsage(&com_cookie);
 #endif
 
     opm::App app;
