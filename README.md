@@ -89,6 +89,7 @@ view-only: `screenshot` and `ocr_screen` work, input does not.
 | `F` | Fullscreen |
 | `Ctrl+K` | Type on the phone from the PC keyboard |
 | `Ctrl+V` | Paste the PC clipboard on the phone |
+| `Ctrl+A` | Select all text on the phone |
 | `Ctrl+B` / `Ctrl+H` / `Ctrl+E` / `Ctrl+P` | Back / Home / Recents / Power |
 | `Ctrl+O` | Phone screen off / on (keeps mirroring) |
 | `Ctrl+S` | Screenshot |

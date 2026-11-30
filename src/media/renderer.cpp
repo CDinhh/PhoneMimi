@@ -7695,6 +7695,19 @@ bool Renderer::android_forward_key_(const SDL_Event& ev) {
                                           : "Keyboard -> phone: OFF");
                 }
                 return true;
+            case SDLK_a:
+                // Select all in the phone text field.
+                if (!android_kbd_on_) return false;
+                {
+                    AndroidInput in;
+                    in.kind = AndroidInput::Kind::Key;
+                    in.action = down ? 0 : 1;
+                    in.keycode = 29;              // KEYCODE_A
+                    in.meta = 0x1000 | 0x2000;    // META_CTRL_ON | META_CTRL_LEFT_ON
+                    android_ime_shown_.clear();
+                    android_input_fn_(in);
+                }
+                return true;
             case SDLK_b: if (down && !ev.key.repeat) tap(4);   return true;  // BACK
             case SDLK_h: if (down && !ev.key.repeat) tap(3);   return true;  // HOME
             case SDLK_e: if (down && !ev.key.repeat) tap(187); return true;  // APP_SWITCH

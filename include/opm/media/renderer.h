@@ -139,6 +139,7 @@ public:
         int frame_w = 0, frame_h = 0; // size of the frame x/y refer to
         float hscroll = 0, vscroll = 0;
         int keycode = 0;              // Android KEYCODE_*
+        int meta = 0;                 // Android META_* held with the key
         std::string text;             // Text / Clipboard
     };
     using AndroidInputFn = std::function<void(const AndroidInput&)>;
