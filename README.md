@@ -3,6 +3,8 @@
 Mirror your iPhone or Android phone to Windows, inside a phone-shaped
 window. Nothing to install on the phone.
 
+[![PhoneMimi in 25 seconds](docs/phonemimi-demo.jpg)](docs/phonemimi-demo.mp4)
+
 - **iPhone / iPad / Mac**: AirPlay Screen Mirroring, with optional PIN pairing.
 - **Android**: plug in a USB cable and it starts by itself, or connect over
   Wi-Fi (pairing code or QR code). Control the phone from the PC: mouse =
