@@ -44,3 +44,6 @@ rust/target/
 
 # Tools for rendering the tip videos (kept locally, see docs/tips-video/README.md)
 docs/tips-video/node_modules/
+
+# Launch video output (brag)
+brag-output/
