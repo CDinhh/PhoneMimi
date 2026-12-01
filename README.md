@@ -3,7 +3,7 @@
 Mirror your iPhone or Android phone to Windows, inside a phone-shaped
 window. Nothing to install on the phone.
 
-[![PhoneMimi in 25 seconds](docs/phonemimi-demo.jpg)](docs/phonemimi-demo.mp4)
+[![PhoneMimi in 25 seconds](docs/phonemimi-demo.webp)](https://github.com/CDinhh/PhoneMimi/raw/main/docs/phonemimi-demo.mp4)
 
 - **iPhone / iPad / Mac**: AirPlay Screen Mirroring, with optional PIN pairing.
 - **Android**: plug in a USB cable and it starts by itself, or connect over
@@ -119,6 +119,7 @@ and an MSI.
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| **3.7.0** | 01.12.2026 | Android: the PC keyboard types like a real keyboard, so the phone's keyboard app adds the accents (Telex in Laban Key) and typing works in Termux; `Ctrl+A` selects all on the phone; *Hide the phone keyboard* applies at once; a stuck adb restarts by itself. Fixed PhoneMimi staying alive in the background after quitting. Demo video in the README. |
 | **3.6.1** | 17.11.2026 | Android panel: leave Connect port empty to use 5555, the port Remote access opens, so connecting from another PC only needs the phone's IP. |
 | **3.6.0** | 16.11.2026 | Android remote access: Settings > Phone > Remote access sets a fixed port and remembers the phone's Tailscale address, so you can mirror it from anywhere. The Android panel connects an already-paired phone by IP + port, without a pairing code. |
 | **3.5.2** | 16.11.2026 | New `win64-setup.exe` installer: one penguin window, no "Windows Installer" flash before it, Options to choose the folder, Launch button at the end. Release files are now named `-win64`. |
